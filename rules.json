@@ -1,0 +1,42 @@
+{
+  "collections": {
+    "orders": {
+      "create": {
+        "by": "signed-in",
+        "in": "@key:store",
+        "require": { "status": "pending" }
+      },
+      "update": [
+        { "by": "creator", "when": { "status": "pending" }, "to": { "status": ["cancelled"] } },
+        { "by": "admins", "fields": ["status"] }
+      ],
+      "freeze": { "status": { "in": ["delivered", "cancelled"] } },
+      "stamp": {
+        "statusAt": {
+          "value": "now",
+          "on": { "status": { "in": ["confirmed", "shipped", "delivered", "cancelled"] } }
+        }
+      }
+    },
+    "products": {
+      "create": { "by": "owner", "in": "any" },
+      "update": [
+        {
+          "by": "owner",
+          "fields": ["name", "category", "price", "oldPrice", "stock", "image", "desc", "badge", "rating"]
+        }
+      ],
+      "delete": [{ "by": "owner" }]
+    },
+    "reviews": {
+      "create": { "by": "anyone" }
+    },
+    "chat_threads": {
+      "delete": [{ "by": "owner" }]
+    },
+    "settings": {
+      "create": { "by": "owner", "in": "any" },
+      "update": [{ "by": "owner", "fields": ["code", "percent", "enabled"] }]
+    }
+  }
+}
